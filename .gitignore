@@ -1,6 +1,9 @@
 # macOS
 .DS_Store
 
+# コミックPDF（一次ソース、リポジトリには含めない）
+*.pdf
+
 # Obsidian
 .obsidian/
 

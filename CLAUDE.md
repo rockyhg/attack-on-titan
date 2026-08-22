@@ -26,7 +26,7 @@ attack-on-titan/
 1. `raw/` 内のファイルは**絶対に変更しない**
 2. `attack-on-titan/` 外のファイルは**絶対に変更しない**
 3. Wiki内のテキストはすべて**日本語**
-4. ファイル名は日本語可（`[[リンク]]` を自然にするため）
+4. ファイル名は日本語可（リンクの表示名と一致させるため）
 5. 既存ページは**追記・修正**で対応（全面書き換えしない）
 
 ## 共通フロントマター規約
@@ -38,7 +38,7 @@ attack-on-titan/
 - `aliases`: 別名・二つ名（配列）
 - `first_appearance`: 初登場話 (`ch001` 形式)
 - `spoiler_scope`: ページ内で最もネタバレ度の高い情報の初出話数（Themeは原則 `complete`）。Queryの範囲指定（「chNNNまで」）のフィルタとして使う
-- リンクは `[[characters/エレン・イェーガー]]` 形式（パス込み）
+- 本文中のリンクは標準Markdown形式（詳細は「リンク規約」）。フロントマター内はリンク記法を使わず素のパス（例: `characters/エレン・イェーガー`）
 
 ## Page Types
 
@@ -56,8 +56,8 @@ last_appearance: null
 spoiler_scope: ch001
 related_characters:
   - {name: "", relation: ""}   # 親子, 幼馴染, 上官, 宿敵, etc.
-key_events: []            # [[events/xxx]]
-themes: []                # [[themes/xxx]]
+key_events: []            # events/xxx（素のパス）
+themes: []                # themes/xxx（素のパス）
 ---
 ```
 
@@ -87,7 +87,7 @@ key_events: []
 type: faction
 name: ""
 aliases: []
-leader: ""                # [[characters/xxx]]
+leader: ""                # characters/xxx（素のパス）
 members: []
 status: active            # active / dissolved / reformed
 first_appearance: ch001
@@ -106,8 +106,8 @@ type: event
 name: ""
 in_story_date: ""         # 845年, etc.
 chapters: []              # [ch005, ch006, ch007]
-location: ""              # [[locations/xxx]]
-participants: []          # [[characters/xxx]]
+location: ""              # locations/xxx（素のパス）
+participants: []          # characters/xxx（素のパス）
 spoiler_scope: ch005
 outcome: ""               # 1文
 ---
@@ -181,7 +181,7 @@ key_events: []
 ### Query（質問への回答）
 
 1. `index.md` で関連ページ特定 → 該当ページを読む
-2. 出典への `[[リンク]]` 込みで回答
+2. 出典へのMarkdownリンク込みで回答
 3. 有用な回答は `synthesis/` への昇格を提案
 4. ユーザーが「chNNNまで」と指定したら、`spoiler_scope` がそれ以下のページのみ参照
 
@@ -189,7 +189,7 @@ key_events: []
 
 チェック項目:
 - **Orphan**: index.mdに載るが他ページからリンクされていない
-- **リンク切れ**: `[[存在しないページ]]`
+- **リンク切れ**: 存在しないファイルへのリンク
 - **spoiler_scope不整合**: 参照先より小さい（ネタバレ漏れ）
 - **空ページ**: 本文なし
 - **Timeline抜け**: Eventページがあるのにtimeline.md未記載
@@ -201,7 +201,7 @@ key_events: []
 ### index.md
 
 カテゴリ別（Characters / Locations / Factions / Events / Themes / Items / Summaries）に1行ずつ:
-`- [[characters/エレン・イェーガー]] — 主人公。調査兵団→イェーガー派 (ch001-)`
+`- [エレン・イェーガー](wiki/characters/エレン・イェーガー.md) — 主人公。調査兵団→イェーガー派 (ch001-)`
 
 ### log.md（append-only）
 
@@ -214,11 +214,16 @@ key_events: []
 ### timeline.md
 
 作品内の年代見出し（## 845年）の下に時系列順:
-`- [[events/シガンシナ陥落]] — 超大型巨人出現 (ch001-002)`
+`- [シガンシナ陥落](wiki/events/シガンシナ陥落.md) — 超大型巨人出現 (ch001-002)`
 
-## Wikilink規約
+## リンク規約
 
-- 形式: `[[characters/エレン・イェーガー]]`（パス込み）
-- 表示名変更: `[[characters/エレン・イェーガー|エレン]]`
+GitHub等の一般的なMarkdownビューアでもそのまま閲覧できるよう、リンクはすべて標準Markdown形式で書く。Obsidianのwikilink（`[[xxx]]`）は使わない。
+
+- 形式: `[表示名](相対パス.md)` — 相対パスは**記述元ファイルの場所**を起点にする
+  - `wiki/*/` 内のページから: `[ミカサ](../characters/ミカサ・アッカーマン.md)`
+  - `summaries/` から: `[エレン](../wiki/characters/エレン・イェーガー.md)`
+  - ルート直下（index.md, timeline.md）から: `[エレン](wiki/characters/エレン・イェーガー.md)`
+- フロントマター内はリンク記法を使わず素のパスで書く（例: `characters/エレン・イェーガー`）
 - 存在しないページへのリンクは張らず、本文中に `(※要ページ作成: xxx)` と注記
-- Ingest時にリンク先の存在を確認してから張る
+- Ingest時にリンク先ファイルの存在を確認してから張る
