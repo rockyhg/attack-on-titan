@@ -58,12 +58,21 @@ REQUIRED = {
 }
 
 # 相互に張られているべきフロントマターの対応（6. 関係性の片方向）
-RELATION_PAIRS = [
-    ("related_characters", "related_characters"),
-    ("related_locations", "related_locations"),
-    ("themes", "related_characters"),
-    ("key_events", "participants"),
-    ("affiliation", "members"),
+# (元ページの type, 元フィールド, 相手ページの type, 相手フィールド)
+# 型を見ないと、たとえば location の key_events を event の participants
+# （CLAUDE.md では characters/xxx 専用）と突き合わせて誤検出する。
+RELATION_RULES = [
+    ("character", "related_characters", "character", "related_characters"),
+    ("character", "themes",             "theme",     "related_characters"),
+    ("theme",     "related_characters", "character", "themes"),
+    ("character", "key_events",         "event",     "participants"),
+    ("event",     "participants",       "character", "key_events"),
+    ("character", "affiliation",        "faction",   "members"),
+    ("faction",   "members",            "character", "affiliation"),
+    ("location",  "related_locations",  "location",  "related_locations"),
+    # event.location は単一値なので、location.key_events からの逆参照は要求しない
+    # （区の中で起きた事件を、それを含む壁のページが key_events に載せるのは正常）
+    ("event",     "location",           "location",  "key_events"),
 ]
 
 FM_RE = re.compile(r"\A---\n(.*?)\n---\n", re.S)
@@ -225,16 +234,26 @@ def check(wiki: Wiki) -> dict[str, list]:
         for rel in wiki.pages if rel not in idx_links
     ]
 
-    # 6. 関係性の片方向（フロントマターのみ）
+    # 6. 関係性の片方向（フロントマターのみ・型を見て突き合わせる）
+    def as_list(v):
+        if v is None or v == "":
+            return []
+        return v if isinstance(v, list) else [v]
+
     oneway = []
     for a in wiki.pages:
         fm_a = wiki.fm.get(a, {})
-        for field, back_field in RELATION_PAIRS:
-            for token in fm_a.get(field) or []:
+        for src_type, field, dst_type, back_field in RELATION_RULES:
+            if fm_a.get("type") != src_type:
+                continue
+            for token in as_list(fm_a.get(field)):
                 b = wiki.resolve(token)
                 if not b or b == a:
                     continue
-                back = [wiki.resolve(x) for x in (wiki.fm.get(b, {}).get(back_field) or [])]
+                fm_b = wiki.fm.get(b, {})
+                if fm_b.get("type") != dst_type:
+                    continue
+                back = [wiki.resolve(x) for x in as_list(fm_b.get(back_field))]
                 if a not in back:
                     oneway.append({"file": b, "detail": f"{a} の {field} にあるが、{back_field} に不足"})
     out["片方向リンク"] = oneway

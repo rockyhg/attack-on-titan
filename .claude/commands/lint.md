@@ -19,7 +19,14 @@
 4. **空ページ**: フロントマターのみで本文がないページ
 5. **Timeline抜け**: Eventページが存在するのにtimeline.mdに記載がないもの
 6. **関係性の片方向**: フロントマターの関係性フィールドが相互になっていない組
-   - 対象は次の対応のみ: `related_characters` ↔ `related_characters` / `themes` ↔ `related_characters` / `key_events` ↔ `participants` / `related_locations` ↔ `related_locations` / `affiliation` ↔ `members` / `holders` ↔ 保持者側の記述
+   - 対象はフロントマターの以下の対応のみ。**ページの type を見て突き合わせる**（型を見ないと、location の `key_events` を event の `participants`（CLAUDE.md では `characters/xxx` 専用）と突き合わせて誤検出する）
+     - character.`related_characters` ↔ character.`related_characters`
+     - character.`themes` ↔ theme.`related_characters`
+     - character.`key_events` ↔ event.`participants`
+     - character.`affiliation` ↔ faction.`members`
+     - location.`related_locations` ↔ location.`related_locations`
+     - event.`location` → location.`key_events`（`location` は単一値なので逆向きは要求しない。区の中の事件を、それを含む壁のページが `key_events` に載せるのは正常）
+     - item.`holders` ↔ 保持者側の記述
    - 本文中の言及リンクは対象外。場所ページが巨人に言及したからといって巨人ページが場所へ張り返す必要はなく、これを含めると検出が実用にならない
 7. **未作成ページ候補**: 本文中で複数回言及されているが独立ページがない概念やキャラクター
 8. **伏線の棚卸し**: 未回収の伏線一覧。以下の差分で求める
