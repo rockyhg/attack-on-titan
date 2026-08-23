@@ -2,6 +2,7 @@
 
 作品: 進撃の巨人（諫山創）
 Ingest進捗: ch022 / 139（5巻読了／特別編ch009.5・ch018.5を含む）
+時系列: [Timeline](timeline.md) — 作品内の年代順に並べた出来事の一覧
 
 ## Characters
 
