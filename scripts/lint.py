@@ -75,6 +75,9 @@ RELATION_RULES = [
     ("event",     "location",           "location",  "key_events"),
 ]
 
+# ページとして扱わないディレクトリ（CLAUDE.md「図版規約」）
+NON_PAGE_DIRS = ("wiki/assets",)
+
 FM_RE = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 LINK_RE = re.compile(r"\[([^\]]*)\]\(([^)]+)\)")
 WIKILINK_RE = re.compile(r"\[\[[^\]\n]+\]\]")
@@ -156,8 +159,11 @@ class Wiki:
         if not base.is_dir():
             return []
         return sorted(
-            str(p.relative_to(self.root))
+            rel
             for p in base.rglob("*.md")
+            if not (rel := str(p.relative_to(self.root))).startswith(
+                tuple(f"{d}/" for d in NON_PAGE_DIRS)
+            )
         )
 
     def resolve(self, token) -> str | None:
