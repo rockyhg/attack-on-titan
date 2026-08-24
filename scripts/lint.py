@@ -30,6 +30,7 @@ import yaml
 # --- CLAUDE.md 由来の定数 ------------------------------------------------
 
 TOTAL_CHAPTERS = 139
+TOTAL_VOLUMES = 34
 
 ARCS = [
     "シガンシナ陥落編", "訓練兵団編", "トロスト区攻防戦編", "女型の巨人編",
@@ -52,7 +53,7 @@ REQUIRED = {
                   "spoiler_scope", "outcome"],
     "theme":     ["type", "name", "related_characters", "related_events", "spoiler_scope"],
     "item":      ["type", "name", "aliases", "category", "first_appearance", "spoiler_scope"],
-    "summary":   ["type", "chapter", "title", "arc", "spoiler_scope",
+    "summary":   ["type", "chapter", "volume", "title", "arc", "spoiler_scope",
                   "new_characters", "new_locations", "key_events"],
     "synthesis": ["type", "name", "topic", "related_pages", "spoiler_scope"],
 }
@@ -282,6 +283,10 @@ def check(wiki: Wiki) -> dict[str, list]:
             fm_issues.append({"file": rel, "detail": f"category が正典外: {fm.get('category')!r}"})
         if ptype == "summary" and fm.get("arc") not in ARCS:
             fm_issues.append({"file": rel, "detail": f"arc が正典外: {fm.get('arc')!r}"})
+        if ptype == "summary":
+            vol = fm.get("volume")
+            if not isinstance(vol, int) or not 1 <= vol <= TOTAL_VOLUMES:
+                fm_issues.append({"file": rel, "detail": f"volume が不正: {vol!r}（1〜{TOTAL_VOLUMES} の整数）"})
     out["フロントマター不備"] = fm_issues
 
     # 伏線の書式（CLAUDE.md の Summary 定義）
