@@ -1,0 +1,20 @@
+# GitHub Pages 設定
+# Settings → Pages → Source: "Deploy from a branch" / main / (root)
+
+title: 進撃の巨人 Wiki
+description: コミックを一次ソースとして構築した、進撃の巨人の人物・場所・出来事の記録
+lang: ja
+theme: jekyll-theme-primer
+
+# 公開しないもの
+#   raw/      一次ソース（.gitignore 済みだが、念のため）
+#   CLAUDE.md エージェント用のルールブック
+#   prompt.md 読書メモ生成用のプロンプト
+#   log.md    Ingest の操作ログ
+#   scripts/  Lint スクリプト
+exclude:
+  - raw/
+  - CLAUDE.md
+  - prompt.md
+  - log.md
+  - scripts/
