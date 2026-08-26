@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 640" width="780" height="640" role="img" aria-label="ウォール・ローゼ侵攻の状況図">
+  <title>ウォール・ローゼ侵攻の状況図</title>
+  <rect x="0" y="0" width="780" height="640" fill="#fbfaf7"/>
+  <g font-family="'Hiragino Sans','Noto Sans JP','Yu Gothic','Meiryo',sans-serif" fill="#1b1b1b">
+    <circle cx="380" cy="300" r="272" fill="#f0ece3" stroke="none"/>
+    <circle cx="380" cy="300" r="186" fill="#e6e9e4" stroke="none"/>
+    <circle cx="380" cy="300" r="106" fill="#dde3e6" stroke="none"/>
+    <circle cx="380" cy="300" r="272" fill="none" stroke="#8a8578" stroke-width="4" stroke-dasharray="10 7"/>
+    <circle cx="380" cy="300" r="186" fill="none" stroke="#3f3f3f" stroke-width="5"/>
+    <circle cx="380" cy="300" r="106" fill="none" stroke="#3f3f3f" stroke-width="5"/>
+    <polyline points="418.7,481.9 412.3,483.2 405.9,484.2 399.4,485.0 393.0,485.5 386.5,485.9 380.0,486.0 373.5,485.9 367.0,485.5 360.6,485.0 354.1,484.2 347.7,483.2 341.3,481.9 335.0,480.5 328.7,478.8 322.5,476.9 316.4,474.8 310.3,472.5 304.3,469.9 298.5,467.2 292.7,464.2 287.0,461.1 281.4,457.7" fill="none" stroke="#b03a2e" stroke-width="9" stroke-linecap="round" opacity="0.85"/>
+    <line x1="350.1" y1="469.4" x2="360.9" y2="408.3" stroke="#b03a2e" stroke-width="3.5" marker-end="url(#ar)"/>
+    <line x1="299.3" y1="451.9" x2="324.6" y2="404.2" stroke="#b03a2e" stroke-width="3.5" marker-end="url(#ar)"/>
+    <rect x="296.0" y="216.0" width="18" height="18" fill="#fbfaf7" stroke="#3f3f3f" stroke-width="3"/>
+    <text x="292" y="216" font-size="17" text-anchor="end">ヤルケル区</text>
+    <rect x="446.0" y="216.0" width="18" height="18" fill="#fbfaf7" stroke="#3f3f3f" stroke-width="3"/>
+    <text x="468" y="216" font-size="17" text-anchor="start">ストヘス区</text>
+    <rect x="265.0" y="291.0" width="18" height="18" fill="#fbfaf7" stroke="#3f3f3f" stroke-width="3"/>
+    <text x="258" y="305" font-size="17" text-anchor="end">クロルバ区</text>
+    <rect x="407.3" y="390.6" width="18" height="18" fill="#fbfaf7" stroke="#3f3f3f" stroke-width="3"/>
+    <text x="436" y="408" font-size="17" text-anchor="start">エルミハ区</text>
+    <rect x="477.7" y="443.4" width="18" height="18" fill="#fbfaf7" stroke="#3f3f3f" stroke-width="3"/>
+    <text x="508" y="460" font-size="17" text-anchor="start">トロスト区</text>
+    <circle cx="312" cy="390" r="6" fill="#3f3f3f"/>
+    <text x="298" y="386" font-size="16" text-anchor="end">104期兵が隔離された施設</text>
+    <text x="298" y="405" font-size="13" fill="#5a5a5a" text-anchor="end">巨人発見の地点 (ch034-ch035)</text>
+    <circle cx="266" cy="442" r="6" fill="#3f3f3f"/>
+    <text x="252" y="446" font-size="16" text-anchor="end">ウトガルド城</text>
+    <text x="252" y="465" font-size="13" fill="#5a5a5a" text-anchor="end">(ch038)</text>
+    <text x="380" y="24" font-size="18" text-anchor="middle" fill="#6b6459">ウォール・マリア（845年に放棄）</text>
+    <text x="380" y="102" font-size="18" text-anchor="middle">ウォール・ローゼ</text>
+    <text x="380" y="182" font-size="18" text-anchor="middle">ウォール・シーナ</text>
+    <text x="380" y="306" font-size="16" text-anchor="middle" fill="#4a5a63">内地・王都</text>
+    <text x="600" y="512" font-size="15" fill="#b03a2e" text-anchor="middle">壁が破壊されたと</text>
+    <text x="600" y="531" font-size="15" fill="#b03a2e" text-anchor="middle">予測された一帯</text>
+    <line x1="530" y1="505" x2="452" y2="480" stroke="#b03a2e" stroke-width="1.5"/>
+    <text x="150" y="556" font-size="15" fill="#b03a2e" text-anchor="middle">南より北上する巨人群</text>
+    <line x1="222" y1="548" x2="292" y2="500" stroke="#b03a2e" stroke-width="1.5"/>
+    <text x="40" y="40" font-size="15" fill="#5a5a5a">調査兵団は巨人発見の直後、4騎の伝令を</text>
+    <text x="40" y="60" font-size="15" fill="#5a5a5a">主要城壁都市へ送った (ch036)</text>
+  </g>
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#b03a2e"/>
+    </marker>
+  </defs>
+</svg>
