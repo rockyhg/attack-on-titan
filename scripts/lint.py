@@ -6,6 +6,7 @@
 
 `.claude/commands/lint.md` のチェック項目のうち、スクリプトで判定できるものを実装する。
 内容判断が要る項目（7. 未作成ページ候補 / 8. 伏線の棚卸し）は対象外。
+OKF v0.3（CLAUDE.md「OKF準拠」）への適合もここで検査する。
 
     uv run scripts/lint.py            # 人間向けレポート
     uv run scripts/lint.py --json     # 機械可読
@@ -42,21 +43,31 @@ ITEM_CATEGORIES = ["兵器", "巨人の力", "技術", "制度", "概念・文�
 
 # Page Type ごとの必須フロントマターフィールド。
 # item の holders は「巨人の力」のみなので必須にしない。
+# 作中での生死・存続は `x-aot-status` に書く（`status` は OKF の予約キー）。
 REQUIRED = {
-    "character": ["type", "name", "aliases", "affiliation", "status", "first_appearance",
-                  "last_appearance", "spoiler_scope", "related_characters", "key_events", "themes"],
-    "location":  ["type", "name", "aliases", "region", "first_appearance", "spoiler_scope",
-                  "related_locations", "key_events"],
-    "faction":   ["type", "name", "aliases", "leader", "members", "status",
+    "character": ["type", "name", "description", "aliases", "affiliation", "x-aot-status",
+                  "first_appearance", "last_appearance", "spoiler_scope", "related_characters",
+                  "key_events", "themes"],
+    "location":  ["type", "name", "description", "aliases", "region", "first_appearance",
+                  "spoiler_scope", "related_locations", "key_events"],
+    "faction":   ["type", "name", "description", "aliases", "leader", "members", "x-aot-status",
                   "first_appearance", "spoiler_scope", "goals"],
-    "event":     ["type", "name", "in_story_date", "chapters", "location", "participants",
-                  "spoiler_scope", "outcome"],
-    "theme":     ["type", "name", "related_characters", "related_events", "spoiler_scope"],
-    "item":      ["type", "name", "aliases", "category", "first_appearance", "spoiler_scope"],
-    "summary":   ["type", "chapter", "volume", "title", "arc", "spoiler_scope",
+    "event":     ["type", "name", "description", "in_story_date", "chapters", "location",
+                  "participants", "spoiler_scope", "outcome"],
+    "theme":     ["type", "name", "description", "related_characters", "related_events",
+                  "spoiler_scope"],
+    "item":      ["type", "name", "description", "aliases", "category", "first_appearance",
+                  "spoiler_scope"],
+    "summary":   ["type", "chapter", "volume", "title", "description", "arc", "spoiler_scope",
                   "new_characters", "new_locations", "key_events"],
-    "synthesis": ["type", "name", "topic", "related_pages", "spoiler_scope"],
+    "synthesis": ["type", "name", "description", "topic", "related_pages", "spoiler_scope"],
 }
+
+# --- OKF v0.3 由来の定数（CLAUDE.md「OKF準拠」） ---------------------------
+
+OKF_VERSION = "0.3"
+OKF_STATUSES = ("draft", "stable", "deprecated")   # 予約キー `status` に書ける値
+OKF_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 # 相互に張られているべきフロントマターの対応（6. 関係性の片方向）
 # (元ページの type, 元フィールド, 相手ページの type, 相手フィールド)
@@ -81,6 +92,8 @@ NON_PAGE_DIRS = ("wiki/assets",)
 
 FM_RE = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 LINK_RE = re.compile(r"\[([^\]]*)\]\(([^)]+)\)")
+INDEX_ENTRY_RE = re.compile(r"^- \[[^\]]*\]\(([^)]+)\) — (.*)$")
+INDEX_RANGE_RE = re.compile(r"\s*\(ch[^()]*\)$")   # 行末の登場範囲 `(ch001-)` など
 WIKILINK_RE = re.compile(r"\[\[[^\]\n]+\]\]")
 CITE_RE = re.compile(r"\bch(\d[\d.]*)")
 CH = r"ch[\d.]+"
@@ -89,6 +102,19 @@ RESOLVED_CITE_RE = re.compile(rf"\({CH}(?:-{CH})? → {CH}\)\s*$")
 
 
 # --- 読み込み ------------------------------------------------------------
+
+class _UniqueKeyLoader(yaml.SafeLoader):
+    """重複キーをエラーにする SafeLoader（OKF はフロントマターの重複キーを禁じる）。"""
+
+    def construct_mapping(self, node, deep=False):
+        seen = set()
+        for key_node, _ in node.value:
+            key = self.construct_object(key_node, deep=deep)
+            if key in seen:
+                raise yaml.YAMLError(f"キー {key!r} が重複している")
+            seen.add(key)
+        return super().construct_mapping(node, deep=deep)
+
 
 def ch_label(num: float) -> str:
     """13.0 -> "ch013" / 9.5 -> "ch009.5" のように正規表記へ戻す。"""
@@ -127,7 +153,7 @@ class Wiki:
                 continue
             self.body[rel] = raw[m.end():]
             try:
-                self.fm[rel] = yaml.safe_load(m.group(1)) or {}
+                self.fm[rel] = yaml.load(m.group(1), Loader=_UniqueKeyLoader) or {}
             except yaml.YAMLError as exc:
                 self.fm_error.append((rel, str(exc).splitlines()[0]))
 
@@ -241,6 +267,21 @@ def check(wiki: Wiki) -> dict[str, list]:
         for rel in wiki.pages if rel not in idx_links
     ]
 
+    # 10. Index 同期（説明文）: index.md の行の説明文 = ページの description
+    desc_diff = []
+    for line in wiki.body.get("index.md", "").splitlines():
+        m = INDEX_ENTRY_RE.match(line)
+        if not m:
+            continue
+        rel = os.path.normpath(urllib.parse.unquote(m.group(1).split("#")[0]))
+        declared = wiki.fm.get(rel, {}).get("description")
+        if declared is None:
+            continue   # description の欠落は「フロントマター不備」で報告する
+        shown = INDEX_RANGE_RE.sub("", m.group(2)).strip()
+        if shown != declared:
+            desc_diff.append({"file": rel, "detail": f"index.md は「{shown}」/ description は「{declared}」"})
+    out["Index説明不一致"] = desc_diff
+
     # 6. 関係性の片方向（フロントマターのみ・型を見て突き合わせる）
     def as_list(v):
         if v is None or v == "":
@@ -288,6 +329,39 @@ def check(wiki: Wiki) -> dict[str, list]:
             if not isinstance(vol, int) or not 1 <= vol <= TOTAL_VOLUMES:
                 fm_issues.append({"file": rel, "detail": f"volume が不正: {vol!r}（1〜{TOTAL_VOLUMES} の整数）"})
     out["フロントマター不備"] = fm_issues
+
+    # 11. OKF 適合（CLAUDE.md「OKF準拠」）
+    okf = []
+    version = wiki.fm.get("index.md", {}).get("okf_version")
+    if version != OKF_VERSION:
+        okf.append({"file": "index.md",
+                    "detail": f'フロントマターの okf_version が "{OKF_VERSION}"（文字列）でない: {version!r}'})
+    if "log.md" in wiki.text:
+        if FM_RE.match(wiki.text["log.md"]):
+            okf.append({"file": "log.md", "detail": "log.md にフロントマターを置かない"})
+        dates = []
+        for line in wiki.text["log.md"].splitlines():
+            if not line.startswith("## "):
+                continue
+            heading = line[3:].strip()
+            if OKF_DATE_RE.match(heading):
+                dates.append(heading)
+            else:
+                okf.append({"file": "log.md", "detail": f"日付見出しが YYYY-MM-DD でない: {heading[:40]}"})
+        for newer, older in zip(dates, dates[1:]):
+            if older >= newer:
+                okf.append({"file": "log.md", "detail": f"日付見出しが新しい順でない: {newer} の後に {older}"})
+    for rel in wiki.sources:
+        fm = wiki.fm.get(rel, {})
+        if rel not in ("index.md", "log.md") and rel in wiki.fm:
+            if not isinstance(fm.get("type"), str) or not fm["type"].strip():
+                okf.append({"file": rel, "detail": "フロントマターに空でない type がない"})
+        if "status" in fm and fm["status"] not in OKF_STATUSES:
+            okf.append({"file": rel, "detail": f"status は OKF の予約キー（{' / '.join(OKF_STATUSES)}）: {fm['status']!r}"})
+        for m in LINK_RE.finditer(wiki.text[rel]):
+            if " " in m.group(2).strip().split(' "')[0]:
+                okf.append({"file": rel, "detail": f"リンク先の空白を %20 にする: {m.group(2)[:40]}"})
+    out["OKF不適合"] = okf
 
     # 伏線の書式（CLAUDE.md の Summary 定義）
     fore = []

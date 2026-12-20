@@ -32,12 +32,25 @@ attack-on-titan/
 5. 既存ページは**追記・修正**で対応（全面書き換えしない）
 6. `raw/` から切り出した画像を `wiki/` 以下に置かない（リポジトリは公開されている。詳細は「図版規約」）
 
+## OKF準拠
+
+このWikiは [Open Knowledge Format (OKF)](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md) v0.3 に適合させる。リポジトリ直下がバンドルのルートで、`index.md` のフロントマターに `okf_version: "0.3"` を宣言している。適合は `scripts/lint.py` の「OKF不適合」で検査する。
+
+- **コンセプト**: フロントマターに `type` を持つ `.md`（`wiki/`・`summaries/` の各ページと `timeline.md`）。`CLAUDE.md`・`prompt.md`・`wiki/assets/README.md` はフロントマターを持たせず、コンセプトにしない
+- **予約ファイル**: `index.md` と `log.md` はどの階層でもページ名に使わない。書式は「ファイル形式」に従う
+- **OKFが定義するキー**は OKF の意味でのみ使う: `type` / `title` / `description` / `resource` / `tags` / `sources` / `usage_window` / `generated` / `verified` / `status` / `superseded_by` / `stale_after`
+  - `status` は `draft` / `stable` / `deprecated` 専用で、それ以外の値を書くとOKF対応ツールに「現行でない」ページとして扱われる。作中での生死・存続は `x-aot-status` に書く
+- **独自キーを新設するとき**は `x-aot-<名前>` とする（OKFは将来も `x-` で始まるキーを定義しない）。既存の独自キー（`aliases`、`spoiler_scope` など）はそのまま使う
+- **フロントマター**: ファイルの1行目を `---` にする。同じキーを重複させない。既存ファイルを直すときは、変更しない値を書き換えない
+- **リンク**: 標準Markdownリンクのみ（「リンク規約」）。ファイル名に空白を含む場合はリンク先の空白を `%20` と書く
+
 ## 共通フロントマター規約
 
 すべてのPage Typeで使う共通フィールド:
 
 - `type`: `character` / `location` / `faction` / `event` / `theme` / `item` / `summary` / `synthesis`
 - `name`: ページの正式名称
+- `description`: 1文の要約。`index.md` の該当行の説明文と同じ文にする（行末の登場範囲 `(ch001-)` は含めない）。どちらかを直したら、もう一方も同時に直す
 - `aliases`: 別名・二つ名（配列）
 - `first_appearance`: 初登場話 (`ch001` 形式)
 - `spoiler_scope`: ページ内で最もネタバレ度の高い情報の初出話数（Themeは原則 `complete`）。Queryの範囲指定（「chNNNまで」）のフィルタとして使う
@@ -51,9 +64,10 @@ attack-on-titan/
 ---
 type: character
 name: ""
+description: ""
 aliases: []
 affiliation: []           # 所属組織（最新）
-status: alive             # alive / deceased / unknown
+x-aot-status: alive       # alive / deceased / unknown
 first_appearance: ch001
 last_appearance: null
 spoiler_scope: ch001
@@ -72,6 +86,7 @@ themes: []                # themes/xxx（素のパス）
 ---
 type: location
 name: ""
+description: ""
 aliases: []
 region: ""                # 壁内, マーレ, etc.
 first_appearance: ch001
@@ -89,10 +104,11 @@ key_events: []
 ---
 type: faction
 name: ""
+description: ""
 aliases: []
 leader: ""                # characters/xxx（素のパス）
 members: []
-status: active            # active / dissolved / reformed
+x-aot-status: active      # active / dissolved / reformed
 first_appearance: ch001
 spoiler_scope: ch001
 goals: ""                 # 1文
@@ -107,6 +123,7 @@ goals: ""                 # 1文
 ---
 type: event
 name: ""
+description: ""
 in_story_date: ""         # 845年, etc.
 chapters: []              # [ch005, ch006, ch007]
 location: ""              # locations/xxx（素のパス）
@@ -124,6 +141,7 @@ outcome: ""               # 1文
 ---
 type: theme
 name: ""
+description: ""
 related_characters: []
 related_events: []
 spoiler_scope: complete   # 原則として全巻読了前提
@@ -138,6 +156,7 @@ spoiler_scope: complete   # 原則として全巻読了前提
 ---
 type: item
 name: ""
+description: ""
 aliases: []
 category: ""              # 兵器 / 巨人の力 / 技術 / 制度 / 概念・文化 / 民族 のいずれか
 holders: []               # 巨人の力のみ: 歴代保持者（characters/xxx 素のパス、判明順）
@@ -159,6 +178,7 @@ type: summary
 chapter: 1
 volume: 1                 # 収録巻（単行本の巻数）
 title: ""                 # サブタイトル
+description: ""
 arc: ""                   # 所属アーク（「アーク一覧」の正典名称を使う）
 spoiler_scope: ch001
 new_characters: []
@@ -179,6 +199,7 @@ key_events: []
 ---
 type: synthesis
 name: ""
+description: ""
 topic: ""                 # 対象（キャラ、テーマ、謎、比較軸など）
 related_pages: []         # 素のパス
 spoiler_scope: complete
@@ -217,8 +238,8 @@ summaries の `arc` と経歴のアーク見出しには、必ずこの名称を
 6. **Eventページ**: 重要事件があれば作成
 7. **timeline.md** に時系列順で挿入
 8. 影響を受けたページの `spoiler_scope` を更新
-9. `index.md` に新規ページ追加
-10. `log.md` に追記
+9. `index.md` に新規ページ追加（説明文はページの `description` と同じ文）
+10. `log.md` に追記（当日の日付見出しの下。書式は「ファイル形式」）
 
 ページ作成は質問を挟まず一気に行う。複数話をまとめて取り込む場合も、summariesは話単位で分割し、経歴・timelineの出典話数を正確に付ける。
 
@@ -239,25 +260,32 @@ summaries の `arc` と経歴のアーク見出しには、必ずこの名称を
 - **Timeline抜け**: Eventページがあるのにtimeline.md未記載
 - **片方向リンク**: A→Bがあるが B→A がない
 - **未作成ページ候補**: 本文中で複数回言及されているが独立ページなし
+- **OKF適合**: `index.md` の `okf_version`、`log.md` の見出し書式、予約キー `status` の誤用、`index.md` の説明文と `description` の不一致
 
 ## ファイル形式
 
 ### index.md
 
-カテゴリ別（Characters / Locations / Factions / Events / Themes / Items / Summaries）に1行ずつ:
+先頭のフロントマターはバンドル全体のメタデータ（`okf_version` / `title` / `description`）で、Ingestでは書き換えない。
+
+本文はカテゴリ別（Characters / Locations / Factions / Events / Themes / Items / Summaries）に1行ずつ。説明文はページの `description` と同じ文にし、登場範囲を付ける場合は行末に `(chNNN-)` の形で置く:
 `- [エレン・イェーガー](wiki/characters/エレン・イェーガー.md) — 主人公。調査兵団→イェーガー派 (ch001-)`
 
-### log.md（append-only）
+### log.md（追加のみ・新しい順）
+
+OKFの書式に従う。フロントマターは置かない。`## ` 見出しは日付（`YYYY-MM-DD`）だけにし、**新しい日付を上**に置く。操作は日付見出しの下に `### 操作種別 | 対象` で書き、同じ日付の中でも新しい操作を上に置く。操作の中で小見出しが要るときは `####` を使う。過去の記録は書き換えない。
 
 ```markdown
-## [YYYY-MM-DD] ingest | chNNN「サブタイトル」
+## YYYY-MM-DD
+
+### ingest | chNNN「サブタイトル」
 - 新規作成: characters/xxx, locations/yyy
 - Index更新, Timeline更新
 ```
 
 ### timeline.md
 
-作品内の年代見出し（## 845年）の下に時系列順:
+先頭のフロントマター（`type: timeline` / `title` / `description`）は書き換えない。本文は作品内の年代見出し（## 845年）の下に時系列順:
 `- [シガンシナ陥落](wiki/events/シガンシナ陥落.md) — 超大型巨人出現 (ch001-002)`
 
 ## リンク規約

@@ -1,3 +1,9 @@
+---
+type: timeline
+title: "Timeline"
+description: "作品内の年代順に並べた出来事の一覧"
+---
+
 # Timeline
 
 進撃の巨人 — 作品内時系列
